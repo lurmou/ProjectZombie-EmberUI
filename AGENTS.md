@@ -18,3 +18,16 @@
 - 开发前搜索本仓库中相关实现；交付说明复用入口，未复用时说明原因。修改 Lua 时运行 `./tools/check-duplication.ps1`，PR 目标不为 `origin/main` 时指定 `-BaseRef <目标分支引用>`。检查新增相似片段并说明处理或保留原因；相似本身不阻断，工具、基准或扫描失败时报告未完成。
 - 修改 UI 布局或视觉时，运行 `./tools/preview-ui.ps1` 或使用完整构建生成的画廊，并回读相关截图；构建或截图不代替游戏内验收。翻译键保持 CN/EN 成对、位置占位符一致。
 - 门禁失败时报告原始错误，修复后重跑；不能将跳过、缺依赖或替身测试写成通过。交付注明 PR 链接、文件统计、检查结果、实机步骤及风险；更新日志不写入 `workshop.txt`。
+
+## 代码智能与提效工具
+
+- **自有仓符号级检索（Serena MCP）**：激活 `EmberUI` 项目，大文件先看符号目录再
+  精准摘取，改完 Lua 立即跑单文件诊断。LuaLS 把 `function M.foo(...)` 索引为
+  扁平函数名，查符号不要写 `M.foo` 形态。完整分工与避坑铁律见
+  EmberRoutesV2 仓的 `.agents/rules/code-intelligence-tooling.md`。
+- **原版大仓文本 + 结构检索（`rg` + `ast-grep`）**：原版 Lua 与反编译源码用 `rg`
+  全文检索，结构化审计用 `ast-grep` 的 YAML `kind:` 规则；严禁对原版目录启用
+  Serena，严禁把大体积 JSON 原样灌入上下文。
+- **轻门禁先行**：本仓没有 Stop hook，停下前手动跑与改动对应的轻检查
+  （Lua 改动跑 preflight 与重复检查，Markdown 改动跑 doclink，UI 改动回读
+  预览截图），再跑完整 `./build.ps1`；跳过或失败的检查如实报告，不写成通过。
