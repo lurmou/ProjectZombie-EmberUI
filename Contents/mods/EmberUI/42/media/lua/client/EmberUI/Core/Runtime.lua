@@ -74,8 +74,12 @@ function Runtime.handleResolutionChange(oldW, oldH, newW, newH)
     local w = tonumber(newW) or (core and core.getScreenWidth and core:getScreenWidth()) or 1280
     local h = tonumber(newH) or (core and core.getScreenHeight and core:getScreenHeight()) or 720
 
+    local surfaceSnapshot = {}
     for i = 1, #trackedSurfaces do
-        local e = trackedSurfaces[i]
+        surfaceSnapshot[i] = trackedSurfaces[i]
+    end
+    for i = 1, #surfaceSnapshot do
+        local e = surfaceSnapshot[i]
         if e and not e.released and e.surface and not e.surface.disposed then
             if type(e.onResolutionChange) == "function" then
                 pcall(e.onResolutionChange, e.surface, w, h)
@@ -83,8 +87,12 @@ function Runtime.handleResolutionChange(oldW, oldH, newW, newH)
         end
     end
 
+    local listenerSnapshot = {}
     for i = 1, #resolutionListeners do
-        pcall(resolutionListeners[i], w, h, oldW, oldH)
+        listenerSnapshot[i] = resolutionListeners[i]
+    end
+    for i = 1, #listenerSnapshot do
+        pcall(listenerSnapshot[i], w, h, oldW, oldH)
     end
 end
 
